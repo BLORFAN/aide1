@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Code Arduino/ESP32 avec Conditions - Dr.A.BLORFAN</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .author-banner {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .configuration-panel, .code-panel {
+            background-color: var(--light-color);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .panel-title {
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .component-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .component-title {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .add-button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .component-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .component-item select {
+            flex: 1;
+        }
+        
+        .remove-button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .condition-item {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .condition-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .condition-title {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .condition-body {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .condition-operator {
+            text-align: center;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        
+        .condition-action {
+            background-color: #e8f4fd;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        
+        .wifi-config {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .generate-button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+        }
+        
+        .generate-button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .code-output {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            height: 500px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        
+        .copy-button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 15px;
+            cursor: pointer;
+            float: right;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+        
+        .tab-container {
+            margin-bottom: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+        .tutorial-section {
+            background-color: #e8f4fd;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .tutorial-title {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .example-box {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .pin-info {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .condition-help {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .auto-update-notice {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 0.85rem;
+            color: #155724;
+        }
+
+        .validation-error {
+            color: var(--accent-color);
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .condition-preview {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        
+        /* Nouveaux styles pour l'intégration des conditions */
+        .condition-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+        
+        .condition-part {
+            flex: 1;
+        }
+        
+        .condition-arrow {
+            font-weight: bold;
+            color: var(--secondary-color);
+            padding: 0 10px;
+        }
+        
+        .condition-action-part {
+            background-color: #e8f4fd;
+            padding: 10px;
+            border-radius: 4px;
+            flex: 1;
+        }
+
+        /* Styles pour les exemples préconfigurés */
+        .examples-section {
+            background-color: #e8f4fd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .example-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .example-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            border-color: var(--secondary-color);
+        }
+
+        .example-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .example-card p {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .example-features {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .example-features ul {
+            padding-left: 15px;
+            margin: 5px 0;
+        }
+
+        .load-example-btn {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            width: 100%;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Bannière du Dr.A.BLORFAN ajoutée ici -->
+        <div class="author-banner">
+            Développé par Dr.A.BLORFAN - Générateur de Code Arduino/ESP32 Professionnel
+        </div>
+        
+        <header>
+            <h1>Générateur de Code Arduino/ESP32 avec Conditions</h1>
+            <p class="description">Créez facilement le code C++ pour vos projets Arduino et ESP32 avec des conditions entre capteurs et actionneurs</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="configuration-panel">
+                <div class="examples-section">
+                    <h3 class="tutorial-title">🚀 Exemples Préconfigurés</h3>
+                    <p>Chargez rapidement des configurations types pour votre projet :</p>
+                    <div class="examples-grid">
+                        <div class="example-card" id="example-surveillance">
+                            <h4>📡 Surveillance à Distance ESP32</h4>
+                            <p>Système de monitoring à distance avec capteurs environnementaux et alertes WiFi</p>
+                            <div class="example-features">
+                                <ul>
+                                    <li>Capteurs: Température, Humidité, Mouvement</li>
+                                    <li>WiFi + Serveur Web intégré</li>
+                                    <li>Alertes par LED et Buzzer</li>
+                                    <li>Surveillance à distance</li>
+                                </ul>
+                            </div>
+                            <button class="load-example-btn" data-example="surveillance">Charger cet exemple</button>
+                        </div>
+                        <div class="example-card" id="example-smart-home">
+                            <h4>🏠 Maison Intelligente</h4>
+                            <p>Système domotique complet avec automatismes et contrôle à distance</p>
+                            <div class="example-features">
+                                <ul>
+                                    <li>Éclairage automatique</li>
+                                    <li>Contrôle température/ventilation</li>
+                                    <li>Sécurité et alertes</li>
+                                    <li>Interface web de contrôle</li>
+                                </ul>
+                            </div>
+                            <button class="load-example-btn" data-example="smartHome">Charger cet exemple</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tutorial-section">
+                    <h3 class="tutorial-title">📚 Tutoriel : Création de Conditions</h3>
+                    <p><strong>Structure :</strong> [CAPTEUR] [OPÉRATEUR] [VALEUR] → [ACTIONNEUR] [VALEUR]</p>
+                    <p><strong>Exemple :</strong> Température > 25 → LED ON</p>
+                    <div class="example-box">
+                        // Code généré :<br>
+                        if (temperatureValue > 25) {<br>
+                        &nbsp;&nbsp;digitalWrite(LED_PIN, HIGH);<br>
+                        &nbsp;&nbsp;Serial.println("Condition température > 25 activée - LED allumée");<br>
+                        }
+                    </div>
+                    <div class="auto-update-notice">
+                        ✅ Le code se met à jour automatiquement à chaque modification
+                    </div>
+                </div>
+
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="components">Composants</div>
+                        <div class="tab" data-tab="conditions">Conditions</div>
+                        <div class="tab" data-tab="wifi">WiFi & IoT</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="components-tab">
+                        <h2 class="panel-title">Configuration des Composants</h2>
+                        
+                        <div class="form-group">
+                            <label for="board-type">Type de carte :</label>
+                            <select id="board-type">
+                                <option value="arduino">Arduino Uno</option>
+                                <option value="esp32">ESP32</option>
+                                <option value="arduino-mega">Arduino Mega</option>
+                                <option value="esp8266">ESP8266</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="project-name">Nom du projet :</label>
+                            <input type="text" id="project-name" placeholder="MonProjetArduino">
+                        </div>
+                        
+                        <div class="component-section">
+                            <div class="component-title">
+                                <h3>Capteurs</h3>
+                                <button class="add-button" id="add-sensor">+ Ajouter</button>
+                            </div>
+                            <div class="pin-info">Broches disponibles : Digital (D), Analogique (A), PWM (~)</div>
+                            <div id="sensors-container">
+                                <!-- Les capteurs seront ajoutés ici dynamiquement -->
+                            </div>
+                        </div>
+                        
+                        <div class="component-section">
+                            <div class="component-title">
+                                <h3>Sorties (Actionneurs)</h3>
+                                <button class="add-button" id="add-output">+ Ajouter</button>
+                            </div>
+                            <div class="pin-info">Broches disponibles : Digital (D), Analogique (A), PWM (~)</div>
+                            <div id="outputs-container">
+                                <!-- Les sorties seront ajoutées ici dynamiquement -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="conditions-tab">
+                        <h2 class="panel-title">Conditions entre Capteurs et Actionneurs</h2>
+                        
+                        <div class="tutorial-section">
+                            <h4 class="tutorial-title">🎯 Comment créer une condition :</h4>
+                            <ol>
+                                <li>Sélectionnez un capteur configuré</li>
+                                <li>Choisissez un opérateur de comparaison</li>
+                                <li>Entrez la valeur de déclenchement</li>
+                                <li>Sélectionnez l'actionneur à contrôler</li>
+                                <li>Entrez la valeur d'action</li>
+                            </ol>
+                            <div class="condition-help">
+                                <strong>Valeurs d'action courantes :</strong><br>
+                                • LED/Relais/Buzzer : HIGH, LOW, 1, 0, ON, OFF<br>
+                                • Servomoteur : 0-180 (angle)<br>
+                                • Écran LCD : Texte à afficher<br>
+                                • Moteur/Pompe/Ventilateur : HIGH, LOW, 1, 0<br>
+                                • LED RGB/PWM : 0-255 (intensité)
+                            </div>
+                        </div>
+
+                        <div class="component-section">
+                            <div class="component-title">
+                                <h3>Conditions</h3>
+                                <button class="add-button" id="add-condition">+ Ajouter</button>
+                            </div>
+                            <div id="conditions-container">
+                                <!-- Les conditions seront ajoutées ici dynamiquement -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="wifi-tab">
+                        <h2 class="panel-title">Configuration WiFi et IoT</h2>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enable-wifi"> Activer le WiFi (ESP32/ESP8266 uniquement)
+                            </label>
+                        </div>
+                        
+                        <div id="wifi-config" style="display: none;">
+                            <div class="wifi-config">
+                                <div class="form-group">
+                                    <label for="wifi-ssid">Nom du réseau (SSID) :</label>
+                                    <input type="text" id="wifi-ssid" placeholder="MonReseauWiFi">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="wifi-password">Mot de passe :</label>
+                                    <input type="password" id="wifi-password" placeholder="MotDePasse">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="enable-webserver"> Activer le serveur web intégré
+                                </label>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="enable-mqtt"> Activer MQTT (envoi de données)
+                                </label>
+                            </div>
+                            
+                            <div id="mqtt-config" style="display: none; margin-top: 15px;">
+                                <div class="wifi-config">
+                                    <div class="form-group">
+                                        <label for="mqtt-server">Serveur MQTT :</label>
+                                        <input type="text" id="mqtt-server" placeholder="mqtt.monserveur.com">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="mqtt-port">Port MQTT :</label>
+                                        <input type="number" id="mqtt-port" value="1883">
+                                    </div>
+                                </div>
+                                
+                                <div class="wifi-config">
+                                    <div class="form-group">
+                                        <label for="mqtt-username">Nom d'utilisateur MQTT :</label>
+                                        <input type="text" id="mqtt-username" placeholder="Utilisateur">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="mqtt-password">Mot de passe MQTT :</label>
+                                        <input type="password" id="mqtt-password" placeholder="MotDePasse">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="mqtt-topic">Topic MQTT :</label>
+                                    <input type="text" id="mqtt-topic" placeholder="maison/capteurs">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="custom-code">Code personnalisé (optionnel) :</label>
+                    <textarea id="custom-code" rows="4" placeholder="Ajoutez votre code personnalisé ici..."></textarea>
+                </div>
+                
+                <button class="generate-button" id="generate-code">Actualiser le Code</button>
+            </div>
+            
+            <div class="code-panel">
+                <h2 class="panel-title">Code Généré</h2>
+                <div class="condition-preview" id="condition-preview">
+                    Aperçu des conditions configurées apparaîtra ici
+                </div>
+                <div class="code-output" id="code-output">
+// Le code généré apparaîtra ici
+// Configurez d'abord vos composants et conditions
+                </div>
+                <button class="copy-button" id="copy-code">Copier le Code</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Logiciel de génération de code C++ pour Arduino et ESP32 | Développé par Dr.A.BLORFAN pour simplifier la programmation embarquée</p>
+        </footer>
+    </div>
+
+    <script>
+        // Données des composants disponibles - MIS À JOUR
+        const components = {
+            sensors: {
+                "temperature": { name: "Capteur de température", lib: "DHT", pinType: "digital", code: "dht.readTemperature()", type: "float", unit: "°C" },
+                "humidity": { name: "Capteur d'humidité", lib: "DHT", pinType: "digital", code: "dht.readHumidity()", type: "float", unit: "%" },
+                "light": { name: "Capteur de lumière", lib: "", pinType: "analog", code: "analogRead(LIGHT_PIN)", type: "int", unit: "" },
+                "button": { name: "Bouton poussoir", lib: "", pinType: "digital", code: "digitalRead(BUTTON_PIN)", type: "bool", unit: "" },
+                "sound": { name: "Capteur de son", lib: "", pinType: "analog", code: "analogRead(SOUND_PIN)", type: "int", unit: "" },
+                "motion": { name: "Détecteur de mouvement", lib: "", pinType: "digital", code: "digitalRead(MOTION_PIN)", type: "bool", unit: "" },
+                "ultrasonic": { name: "Capteur ultrasonique", lib: "Ultrasonic", pinType: "digital", code: "ultrasonic.read()", type: "int", unit: "cm" },
+                "gas": { name: "Capteur de gaz", lib: "", pinType: "analog", code: "analogRead(GAS_PIN)", type: "int", unit: "" },
+                "rain": { name: "Capteur de pluie", lib: "", pinType: "analog", code: "analogRead(RAIN_PIN)", type: "int", unit: "" },
+                "soil": { name: "Capteur d'humidité sol", lib: "", pinType: "analog", code: "analogRead(SOIL_PIN)", type: "int", unit: "" },
+                "potentiometer": { name: "Potentiomètre", lib: "", pinType: "analog", code: "analogRead(POTENTIOMETER_PIN)", type: "int", unit: "" },
+                "ldr": { name: "Photorésistance LDR", lib: "", pinType: "analog", code: "analogRead(LDR_PIN)", type: "int", unit: "" },
+                // NOUVEAUX CAPTEURS AJOUTÉS
+                "current": { name: "Capteur de courant", lib: "", pinType: "analog", code: "readCurrent()", type: "float", unit: "A" },
+                "voltage": { name: "Capteur de tension", lib: "", pinType: "analog", code: "readVoltage()", type: "float", unit: "V" },
+                "power": { name: "Capteur de puissance", lib: "", pinType: "analog", code: "readPower()", type: "float", unit: "W" }
+            },
+            outputs: {
+                "led": { name: "LED", lib: "", pinType: "digital", code: "digitalWrite(LED_PIN, value)", type: "bool" },
+                "servo": { name: "Servomoteur", lib: "Servo", pinType: "digital", code: "servo.write(value)", type: "int", min: 0, max: 180 },
+                "buzzer": { name: "Buzzer", lib: "", pinType: "digital", code: "digitalWrite(BUZZER_PIN, value)", type: "bool" },
+                "relay": { name: "Relais", lib: "", pinType: "digital", code: "digitalWrite(RELAY_PIN, value)", type: "bool" },
+                "lcd": { name: "Écran LCD", lib: "LiquidCrystal", pinType: "multiple", code: "lcd.print(text)", type: "string" },
+                "motor": { name: "Moteur DC", lib: "", pinType: "digital", code: "digitalWrite(MOTOR_PIN, value)", type: "bool" },
+                "fan": { name: "Ventilateur", lib: "", pinType: "digital", code: "digitalWrite(FAN_PIN, value)", type: "bool" },
+                "pump": { name: "Pompe à eau", lib: "", pinType: "digital", code: "digitalWrite(PUMP_PIN, value)", type: "bool" },
+                "rgb-led": { name: "LED RGB", lib: "", pinType: "pwm", code: "analogWrite(RGB_LED_PIN, value)", type: "int", min: 0, max: 255 },
+                "led-pwm": { name: "LED PWM", lib: "", pinType: "pwm", code: "analogWrite(LED_PWM_PIN, value)", type: "int", min: 0, max: 255 }
+            }
+        };
+
+        // Pins disponibles par type de carte avec indication du type
+        const boardPins = {
+            "arduino": {
+                digital: ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"],
+                analog: ["A0", "A1", "A2", "A3", "A4", "A5"],
+                pwm: ["3", "5", "6", "9", "10", "11"]
+            },
+            "esp32": {
+                digital: ["2", "4", "5", "12", "13", "14", "15", "16", "17", "18", "19", "21", "22", "23", "25", "26", "27", "32", "33"],
+                analog: ["32", "33", "34", "35", "36", "39"],
+                pwm: ["2", "4", "5", "12", "13", "14", "15", "16", "17", "18", "19", "21", "22", "23", "25", "26", "27"]
+            },
+            "arduino-mega": {
+                digital: ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53"],
+                analog: ["A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15"],
+                pwm: ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"]
+            },
+            "esp8266": {
+                digital: ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"],
+                analog: ["A0"],
+                pwm: ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"]
+            }
+        };
+
+        // Fonction pour formater l'affichage des broches avec leur type
+        function formatPinDisplay(pin, boardType, pinType) {
+            if (boardType === "arduino" || boardType === "arduino-mega") {
+                if (pin.startsWith('A')) return `${pin} (Analog)`;
+                if (boardPins[boardType].pwm.includes(pin)) return `${pin} (PWM ~)`;
+                return `${pin} (Digital)`;
+            } else if (boardType === "esp32" || boardType === "esp8266") {
+                if (pinType === "analog") return `${pin} (Analog)`;
+                if (boardPins[boardType].pwm.includes(pin)) return `${pin} (PWM ~)`;
+                return `${pin} (Digital)`;
+            }
+            return pin;
+        }
+
+        // Éléments DOM
+        const sensorsContainer = document.getElementById('sensors-container');
+        const outputsContainer = document.getElementById('outputs-container');
+        const conditionsContainer = document.getElementById('conditions-container');
+        const addSensorButton = document.getElementById('add-sensor');
+        const addOutputButton = document.getElementById('add-output');
+        const addConditionButton = document.getElementById('add-condition');
+        const generateButton = document.getElementById('generate-code');
+        const copyButton = document.getElementById('copy-code');
+        const codeOutput = document.getElementById('code-output');
+        const conditionPreview = document.getElementById('condition-preview');
+        const boardTypeSelect = document.getElementById('board-type');
+        const projectNameInput = document.getElementById('project-name');
+        const customCodeTextarea = document.getElementById('custom-code');
+        const enableWifiCheckbox = document.getElementById('enable-wifi');
+        const wifiConfigDiv = document.getElementById('wifi-config');
+        const enableWebserverCheckbox = document.getElementById('enable-webserver');
+        const enableMqttCheckbox = document.getElementById('enable-mqtt');
+        const mqttConfigDiv = document.getElementById('mqtt-config');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Compteurs pour les IDs uniques
+        let sensorCount = 0;
+        let outputCount = 0;
+        let conditionCount = 0;
+
+        // NOUVELLES FONCTIONS POUR LES EXEMPLES PRÉCONFIGURÉS
+        function loadExample(exampleName) {
+            // Réinitialiser la configuration actuelle
+            clearAllComponents();
+            
+            // Sélectionner ESP32 par défaut pour les exemples
+            boardTypeSelect.value = 'esp32';
+            projectNameInput.value = exampleName === 'surveillance' ? 'SurveillanceDistance' : 'MaisonIntelligente';
+            
+            // Activer WiFi
+            enableWifiCheckbox.checked = true;
+            wifiConfigDiv.style.display = 'block';
+            document.getElementById('wifi-ssid').value = 'MonReseauWiFi';
+            document.getElementById('wifi-password').value = 'MonMotDePasse';
+            
+            // Activer le serveur web
+            enableWebserverCheckbox.checked = true;
+            
+            if (exampleName === 'surveillance') {
+                loadSurveillanceExample();
+            } else if (exampleName === 'smartHome') {
+                loadSmartHomeExample();
+            }
+            
+            // Générer le code
+            generateCode();
+        }
+
+        function loadSurveillanceExample() {
+            // Capteurs pour surveillance à distance
+            addComponent('sensor', 'temperature', '13');
+            addComponent('sensor', 'humidity', '13'); // Même broche pour DHT
+            addComponent('sensor', 'motion', '12');
+            addComponent('sensor', 'light', '34');
+            
+            // Actionneurs
+            addComponent('output', 'led', '2');
+            addComponent('output', 'buzzer', '4');
+            addComponent('output', 'relay', '5');
+            
+            // Conditions de surveillance
+            addConditionComponent('1', '>', '30', '1', 'HIGH'); // Température haute → LED
+            addConditionComponent('1', '>', '35', '2', 'HIGH'); // Température très haute → Buzzer
+            addConditionComponent('3', '==', '1', '2', 'HIGH'); // Détection mouvement → Buzzer
+            addConditionComponent('4', '<', '200', '3', 'HIGH'); // Lumière faible → Relais (éclairage)
+        }
+
+        function loadSmartHomeExample() {
+            // Capteurs pour maison intelligente
+            addComponent('sensor', 'temperature', '13');
+            addComponent('sensor', 'humidity', '13'); // Même broche pour DHT
+            addComponent('sensor', 'motion', '12');
+            addComponent('sensor', 'light', '34');
+            addComponent('sensor', 'gas', '35');
+            
+            // Actionneurs
+            addComponent('output', 'led', '2'); // LED indicateur
+            addComponent('output', 'relay', '4'); // Relais pour éclairage
+            addComponent('output', 'fan', '5'); // Ventilateur
+            addComponent('output', 'buzzer', '18'); // Alarme
+            
+            // Conditions domotiques
+            addConditionComponent('1', '>', '25', '3', 'HIGH'); // Température > 25°C → Ventilateur
+            addConditionComponent('4', '<', '100', '2', 'HIGH'); // Lumière faible → Éclairage
+            addConditionComponent('3', '==', '1', '1', 'HIGH'); // Mouvement → LED
+            addConditionComponent('5', '>', '500', '4', 'HIGH'); // Gaz détecté → Alarme
+        }
+
+        function addComponent(type, componentType, pin) {
+            if (type === 'sensor') {
+                sensorCount++;
+                const sensorDiv = document.createElement('div');
+                sensorDiv.className = 'component-item';
+                sensorDiv.innerHTML = `
+                    <select class="sensor-type" data-id="${sensorCount}">
+                        <option value="">Sélectionnez un capteur</option>
+                        ${Object.keys(components.sensors).map(key => 
+                            `<option value="${key}" ${key === componentType ? 'selected' : ''}>${components.sensors[key].name}</option>`
+                        ).join('')}
+                    </select>
+                    <select class="sensor-pin" data-id="${sensorCount}">
+                        <option value="">Broche</option>
+                    </select>
+                    <button class="remove-button" data-type="sensor" data-id="${sensorCount}">×</button>
+                `;
+                sensorsContainer.appendChild(sensorDiv);
+                
+                const sensorTypeSelect = sensorDiv.querySelector('.sensor-type');
+                const sensorPinSelect = sensorDiv.querySelector('.sensor-pin');
+                
+                // Mettre à jour les pins et sélectionner la broche
+                updatePinOptions(sensorTypeSelect, sensorPinSelect);
+                setTimeout(() => {
+                    sensorPinSelect.value = pin;
+                }, 100);
+                
+                sensorTypeSelect.addEventListener('change', function() {
+                    updatePinOptions(this, sensorPinSelect);
+                    generateCode();
+                });
+                
+                sensorPinSelect.addEventListener('change', generateCode);
+                sensorDiv.querySelector('.remove-button').addEventListener('click', function() {
+                    removeComponent(this);
+                    generateCode();
+                });
+            } else {
+                outputCount++;
+                const outputDiv = document.createElement('div');
+                outputDiv.className = 'component-item';
+                outputDiv.innerHTML = `
+                    <select class="output-type" data-id="${outputCount}">
+                        <option value="">Sélectionnez une sortie</option>
+                        ${Object.keys(components.outputs).map(key => 
+                            `<option value="${key}" ${key === componentType ? 'selected' : ''}>${components.outputs[key].name}</option>`
+                        ).join('')}
+                    </select>
+                    <select class="output-pin" data-id="${outputCount}">
+                        <option value="">Broche</option>
+                    </select>
+                    <button class="remove-button" data-type="output" data-id="${outputCount}">×</button>
+                `;
+                outputsContainer.appendChild(outputDiv);
+                
+                const outputTypeSelect = outputDiv.querySelector('.output-type');
+                const outputPinSelect = outputDiv.querySelector('.output-pin');
+                
+                // Mettre à jour les pins et sélectionner la broche
+                updatePinOptions(outputTypeSelect, outputPinSelect);
+                setTimeout(() => {
+                    outputPinSelect.value = pin;
+                }, 100);
+                
+                outputTypeSelect.addEventListener('change', function() {
+                    updatePinOptions(this, outputPinSelect);
+                    generateCode();
+                });
+                
+                outputPinSelect.addEventListener('change', generateCode);
+                outputDiv.querySelector('.remove-button').addEventListener('click', function() {
+                    removeComponent(this);
+                    generateCode();
+                });
+            }
+            
+            updateConditionOptions();
+        }
+
+        function addConditionComponent(sensorId, operator, value, outputId, actionValue) {
+            conditionCount++;
+            const conditionDiv = document.createElement('div');
+            conditionDiv.className = 'condition-item';
+            conditionDiv.innerHTML = `
+                <div class="condition-header">
+                    <div class="condition-title">Condition ${conditionCount}</div>
+                    <button class="remove-button" data-type="condition" data-id="${conditionCount}">×</button>
+                </div>
+                <div class="condition-line">
+                    <div class="condition-part">
+                        <select class="condition-sensor" data-id="${conditionCount}">
+                            <option value="">Capteur</option>
+                        </select>
+                        <select class="condition-operator-select" data-id="${conditionCount}">
+                            <option value=">" ${operator === '>' ? 'selected' : ''}>></option>
+                            <option value="<" ${operator === '<' ? 'selected' : ''}><</option>
+                            <option value=">=" ${operator === '>=' ? 'selected' : ''}>>=</option>
+                            <option value="<=" ${operator === '<=' ? 'selected' : ''}><=</option>
+                            <option value="==" ${operator === '==' ? 'selected' : ''}>==</option>
+                            <option value="!=" ${operator === '!=' ? 'selected' : ''}>!=</option>
+                        </select>
+                        <input type="text" class="condition-value" data-id="${conditionCount}" placeholder="Valeur" value="${value}">
+                    </div>
+                    <div class="condition-arrow">→</div>
+                    <div class="condition-action-part">
+                        <select class="condition-output" data-id="${conditionCount}">
+                            <option value="">Actionneur</option>
+                        </select>
+                        <input type="text" class="condition-action-value" data-id="${conditionCount}" placeholder="Valeur d'action" value="${actionValue}">
+                    </div>
+                </div>
+            `;
+            conditionsContainer.appendChild(conditionDiv);
+            
+            // Mettre à jour les options
+            updateConditionOptions();
+            setTimeout(() => {
+                conditionDiv.querySelector('.condition-sensor').value = sensorId;
+                conditionDiv.querySelector('.condition-output').value = outputId;
+            }, 100);
+            
+            // Événements
+            const conditionSensor = conditionDiv.querySelector('.condition-sensor');
+            const conditionOperator = conditionDiv.querySelector('.condition-operator-select');
+            const conditionValue = conditionDiv.querySelector('.condition-value');
+            const conditionOutput = conditionDiv.querySelector('.condition-output');
+            const conditionActionValue = conditionDiv.querySelector('.condition-action-value');
+            
+            conditionSensor.addEventListener('change', generateCode);
+            conditionOperator.addEventListener('change', generateCode);
+            conditionValue.addEventListener('input', generateCode);
+            conditionOutput.addEventListener('change', generateCode);
+            conditionActionValue.addEventListener('input', generateCode);
+            
+            conditionDiv.querySelector('.remove-button').addEventListener('click', function() {
+                removeComponent(this);
+                generateCode();
+            });
+        }
+
+        function clearAllComponents() {
+            // Vider tous les conteneurs
+            sensorsContainer.innerHTML = '';
+            outputsContainer.innerHTML = '';
+            conditionsContainer.innerHTML = '';
+            
+            // Réinitialiser les compteurs
+            sensorCount = 0;
+            outputCount = 0;
+            conditionCount = 0;
+            
+            // Réinitialiser WiFi
+            enableWifiCheckbox.checked = false;
+            wifiConfigDiv.style.display = 'none';
+            enableWebserverCheckbox.checked = false;
+            enableMqttCheckbox.checked = false;
+            mqttConfigDiv.style.display = 'none';
+        }
+
+        // Gestion des onglets
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Désactiver tous les onglets
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(tc => tc.classList.remove('active'));
+                
+                // Activer l'onglet sélectionné
+                tab.classList.add('active');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+
+        // Gestion de l'affichage de la configuration WiFi
+        enableWifiCheckbox.addEventListener('change', function() {
+            wifiConfigDiv.style.display = this.checked ? 'block' : 'none';
+            generateCode(); // Générer le code automatiquement
+        });
+
+        // Gestion de l'affichage de la configuration MQTT
+        enableMqttCheckbox.addEventListener('change', function() {
+            mqttConfigDiv.style.display = this.checked ? 'block' : 'none';
+            generateCode(); // Générer le code automatiquement
+        });
+
+        // Ajouter un capteur
+        function addSensor() {
+            sensorCount++;
+            const sensorDiv = document.createElement('div');
+            sensorDiv.className = 'component-item';
+            sensorDiv.innerHTML = `
+                <select class="sensor-type" data-id="${sensorCount}">
+                    <option value="">Sélectionnez un capteur</option>
+                    ${Object.keys(components.sensors).map(key => 
+                        `<option value="${key}">${components.sensors[key].name}</option>`
+                    ).join('')}
+                </select>
+                <select class="sensor-pin" data-id="${sensorCount}">
+                    <option value="">Broche</option>
+                </select>
+                <button class="remove-button" data-type="sensor" data-id="${sensorCount}">×</button>
+            `;
+            sensorsContainer.appendChild(sensorDiv);
+            
+            // Mettre à jour les pins disponibles quand le type de capteur change
+            const sensorTypeSelect = sensorDiv.querySelector('.sensor-type');
+            const sensorPinSelect = sensorDiv.querySelector('.sensor-pin');
+            
+            sensorTypeSelect.addEventListener('change', function() {
+                updatePinOptions(this, sensorPinSelect);
+                generateCode(); // Générer le code automatiquement
+            });
+            
+            sensorPinSelect.addEventListener('change', function() {
+                generateCode(); // Générer le code automatiquement
+            });
+            
+            // Ajouter l'événement de suppression
+            sensorDiv.querySelector('.remove-button').addEventListener('click', function() {
+                removeComponent(this);
+                generateCode(); // Générer le code automatiquement
+            });
+            
+            // Mettre à jour les options des conditions
+            updateConditionOptions();
+            generateCode(); // Générer le code automatiquement
+        }
+
+        // Ajouter une sortie
+        function addOutput() {
+            outputCount++;
+            const outputDiv = document.createElement('div');
+            outputDiv.className = 'component-item';
+            outputDiv.innerHTML = `
+                <select class="output-type" data-id="${outputCount}">
+                    <option value="">Sélectionnez une sortie</option>
+                    ${Object.keys(components.outputs).map(key => 
+                        `<option value="${key}">${components.outputs[key].name}</option>`
+                    ).join('')}
+                </select>
+                <select class="output-pin" data-id="${outputCount}">
+                    <option value="">Broche</option>
+                </select>
+                <button class="remove-button" data-type="output" data-id="${outputCount}">×</button>
+            `;
+            outputsContainer.appendChild(outputDiv);
+            
+            // Mettre à jour les pins disponibles quand le type de sortie change
+            const outputTypeSelect = outputDiv.querySelector('.output-type');
+            const outputPinSelect = outputDiv.querySelector('.output-pin');
+            
+            outputTypeSelect.addEventListener('change', function() {
+                updatePinOptions(this, outputPinSelect);
+                generateCode(); // Générer le code automatiquement
+            });
+            
+            outputPinSelect.addEventListener('change', function() {
+                generateCode(); // Générer le code automatiquement
+            });
+            
+            // Ajouter l'événement de suppression
+            outputDiv.querySelector('.remove-button').addEventListener('click', function() {
+                removeComponent(this);
+                generateCode(); // Générer le code automatiquement
+            });
+            
+            // Mettre à jour les options des conditions
+            updateConditionOptions();
+            generateCode(); // Générer le code automatiquement
+        }
+
+        // Ajouter une condition
+        function addCondition() {
+            conditionCount++;
+            const conditionDiv = document.createElement('div');
+            conditionDiv.className = 'condition-item';
+            conditionDiv.innerHTML = `
+                <div class="condition-header">
+                    <div class="condition-title">Condition ${conditionCount}</div>
+                    <button class="remove-button" data-type="condition" data-id="${conditionCount}">×</button>
+                </div>
+                <div class="condition-line">
+                    <div class="condition-part">
+                        <select class="condition-sensor" data-id="${conditionCount}">
+                            <option value="">Capteur</option>
+                        </select>
+                        <select class="condition-operator-select" data-id="${conditionCount}">
+                            <option value=">">></option>
+                            <option value="<"><</option>
+                            <option value=">=">>=</option>
+                            <option value="<="><=</option>
+                            <option value="==">==</option>
+                            <option value="!=">!=</option>
+                        </select>
+                        <input type="text" class="condition-value" data-id="${conditionCount}" placeholder="Valeur">
+                    </div>
+                    <div class="condition-arrow">→</div>
+                    <div class="condition-action-part">
+                        <select class="condition-output" data-id="${conditionCount}">
+                            <option value="">Actionneur</option>
+                        </select>
+                        <input type="text" class="condition-action-value" data-id="${conditionCount}" placeholder="Valeur d'action">
+                    </div>
+                </div>
+            `;
+            conditionsContainer.appendChild(conditionDiv);
+            
+            // Mettre à jour les options des capteurs et actionneurs
+            updateConditionOptions();
+            
+            // Ajouter les événements de changement pour générer le code automatiquement
+            const conditionSensor = conditionDiv.querySelector('.condition-sensor');
+            const conditionOperator = conditionDiv.querySelector('.condition-operator-select');
+            const conditionValue = conditionDiv.querySelector('.condition-value');
+            const conditionOutput = conditionDiv.querySelector('.condition-output');
+            const conditionActionValue = conditionDiv.querySelector('.condition-action-value');
+            
+            conditionSensor.addEventListener('change', generateCode);
+            conditionOperator.addEventListener('change', generateCode);
+            conditionValue.addEventListener('input', generateCode);
+            conditionOutput.addEventListener('change', generateCode);
+            conditionActionValue.addEventListener('input', generateCode);
+            
+            // Ajouter l'événement de suppression
+            conditionDiv.querySelector('.remove-button').addEventListener('click', function() {
+                removeComponent(this);
+                generateCode(); // Générer le code automatiquement
+            });
+            
+            generateCode(); // Générer le code automatiquement
+        }
+
+        // Mettre à jour les options pour les conditions
+        function updateConditionOptions() {
+            const sensorSelects = document.querySelectorAll('.condition-sensor');
+            const outputSelects = document.querySelectorAll('.condition-output');
+            
+            sensorSelects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">Capteur</option>';
+                
+                document.querySelectorAll('.sensor-type').forEach(sensor => {
+                    if (sensor.value) {
+                        const sensorId = sensor.getAttribute('data-id');
+                        const sensorName = components.sensors[sensor.value].name;
+                        select.innerHTML += `<option value="${sensorId}">${sensorName}</option>`;
+                    }
+                });
+                
+                // Restaurer la valeur précédente si possible
+                if (currentValue) {
+                    select.value = currentValue;
+                }
+            });
+            
+            outputSelects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">Actionneur</option>';
+                
+                document.querySelectorAll('.output-type').forEach(output => {
+                    if (output.value) {
+                        const outputId = output.getAttribute('data-id');
+                        const outputName = components.outputs[output.value].name;
+                        select.innerHTML += `<option value="${outputId}">${outputName}</option>`;
+                    }
+                });
+                
+                // Restaurer la valeur précédente si possible
+                if (currentValue) {
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        // Mettre à jour les options de broches en fonction du type de composant et de la carte
+        function updatePinOptions(typeSelect, pinSelect) {
+            const componentType = typeSelect.value;
+            const boardType = boardTypeSelect.value;
+            const isSensor = typeSelect.classList.contains('sensor-type');
+            const component = isSensor ? components.sensors[componentType] : components.outputs[componentType];
+            
+            if (!component) {
+                pinSelect.innerHTML = '<option value="">Broche</option>';
+                return;
+            }
+            
+            let availablePins = [];
+            let pinType = component.pinType;
+            
+            // Déterminer les broches disponibles en fonction du type de broche nécessaire
+            if (pinType === 'digital') {
+                availablePins = boardPins[boardType].digital;
+            } else if (pinType === 'analog') {
+                availablePins = boardPins[boardType].analog;
+            } else if (pinType === 'pwm') {
+                availablePins = boardPins[boardType].pwm;
+            } else if (pinType === 'multiple') {
+                // Pour les composants avec plusieurs broches (comme LCD)
+                availablePins = [...boardPins[boardType].digital];
+            }
+            
+            pinSelect.innerHTML = '<option value="">Broche</option>' + 
+                availablePins.map(pin => 
+                    `<option value="${pin}">${formatPinDisplay(pin, boardType, pinType)}</option>`
+                ).join('');
+            
+            // Mettre à jour les options des conditions
+            updateConditionOptions();
+        }
+
+        // Supprimer un composant
+        function removeComponent(button) {
+            const type = button.getAttribute('data-type');
+            const id = button.getAttribute('data-id');
+            
+            if (type === 'sensor') {
+                const element = document.querySelector(`.sensor-type[data-id="${id}"]`).parentNode;
+                element.remove();
+            } else if (type === 'output') {
+                const element = document.querySelector(`.output-type[data-id="${id}"]`).parentNode;
+                element.remove();
+            } else if (type === 'condition') {
+                const element = document.querySelector(`.condition-sensor[data-id="${id}"]`).closest('.condition-item');
+                element.remove();
+            }
+            
+            // Mettre à jour les options des conditions
+            updateConditionOptions();
+        }
+
+        // Générer l'aperçu des conditions
+        function generateConditionPreview(conditions) {
+            if (conditions.length === 0) {
+                return "Aucune condition configurée - Ajoutez des conditions dans l'onglet 'Conditions'";
+            }
+            
+            let preview = "✅ Conditions configurées :\n\n";
+            conditions.forEach((condition, index) => {
+                preview += `Condition ${index + 1}:\n`;
+                preview += `  SI ${condition.sensor.component.name} ${condition.operator} ${condition.value}\n`;
+                preview += `  ALORS ${condition.output.component.name} = ${condition.actionValue}\n\n`;
+            });
+            return preview;
+        }
+
+        // Fonction pour générer le code des conditions
+        function generateConditionsCode(conditions) {
+            if (conditions.length === 0) {
+                return "  // Aucune condition configurée\n";
+            }
+            
+            let code = "";
+            
+            conditions.forEach((condition, index) => {
+                const sensorVar = condition.sensor.type + 'Value';
+                const outputPin = condition.output.type.toUpperCase() + '_PIN';
+                const outputVar = condition.output.type;
+                
+                code += `  // Condition ${index + 1}: ${condition.sensor.component.name} ${condition.operator} ${condition.value}\n`;
+                code += `  if (${sensorVar} ${condition.operator} ${condition.value}) {\n`;
+                
+                // Action sur la sortie
+                if (condition.output.component.lib === 'Servo') {
+                    code += `    ${outputVar}.write(${condition.actionValue});\n`;
+                    code += `    Serial.println("Condition ${index + 1} activée - Servo positionné à ${condition.actionValue}");\n`;
+                } else if (condition.output.component.lib === 'LiquidCrystal') {
+                    code += `    lcd.clear();\n`;
+                    code += `    lcd.setCursor(0, 0);\n`;
+                    code += `    lcd.print("${condition.actionValue}");\n`;
+                    code += `    Serial.println("Condition ${index + 1} activée - LCD: ${condition.actionValue}");\n`;
+                } else if (condition.output.component.type === 'bool') {
+                    // Gestion des différentes façons d'écrire les valeurs booléennes
+                    let actionValue = 'LOW';
+                    const actionVal = condition.actionValue.toLowerCase();
+                    if (actionVal === 'high' || actionVal === '1' || actionVal === 'on' || actionVal === 'true' || actionVal === 'vrai') {
+                        actionValue = 'HIGH';
+                    }
+                    code += `    digitalWrite(${outputPin}, ${actionValue});\n`;
+                    code += `    Serial.println("Condition ${index + 1} activée - ${condition.output.component.name} ${actionValue === 'HIGH' ? 'activé' : 'désactivé'}");\n`;
+                } else if (condition.output.component.type === 'int' && condition.output.component.pinType === 'pwm') {
+                    code += `    analogWrite(${outputPin}, ${condition.actionValue});\n`;
+                    code += `    Serial.println("Condition ${index + 1} activée - ${condition.output.component.name} réglé à ${condition.actionValue}");\n`;
+                } else {
+                    code += `    // Action pour ${condition.output.component.name}: ${condition.actionValue}\n`;
+                }
+                
+                code += `  }\n\n`;
+            });
+            
+            return code;
+        }
+
+        // Générer le code
+        function generateCode() {
+            const boardType = boardTypeSelect.value;
+            const projectName = projectNameInput.value || 'MonProjet';
+            const customCode = customCodeTextarea.value;
+            const enableWifi = enableWifiCheckbox.checked;
+            const enableWebserver = enableWebserverCheckbox.checked;
+            const enableMqtt = enableMqttCheckbox.checked;
+            
+            // Récupérer les capteurs configurés
+            const sensors = [];
+            document.querySelectorAll('.sensor-type').forEach(select => {
+                if (select.value) {
+                    const sensorId = select.getAttribute('data-id');
+                    const pinSelect = document.querySelector(`.sensor-pin[data-id="${sensorId}"]`);
+                    if (pinSelect.value) {
+                        sensors.push({
+                            id: sensorId,
+                            type: select.value,
+                            pin: pinSelect.value,
+                            component: components.sensors[select.value]
+                        });
+                    }
+                }
+            });
+            
+            // Récupérer les sorties configurés
+            const outputs = [];
+            document.querySelectorAll('.output-type').forEach(select => {
+                if (select.value) {
+                    const outputId = select.getAttribute('data-id');
+                    const pinSelect = document.querySelector(`.output-pin[data-id="${outputId}"]`);
+                    if (pinSelect.value) {
+                        outputs.push({
+                            id: outputId,
+                            type: select.value,
+                            pin: pinSelect.value,
+                            component: components.outputs[select.value]
+                        });
+                    }
+                }
+            });
+            
+            // Récupérer les conditions
+            const conditions = [];
+            document.querySelectorAll('.condition-sensor').forEach(select => {
+                if (select.value) {
+                    const conditionId = select.getAttribute('data-id');
+                    const sensorId = select.value;
+                    const operatorSelect = document.querySelector(`.condition-operator-select[data-id="${conditionId}"]`);
+                    const valueInput = document.querySelector(`.condition-value[data-id="${conditionId}"]`);
+                    const outputSelect = document.querySelector(`.condition-output[data-id="${conditionId}"]`);
+                    const actionValueInput = document.querySelector(`.condition-action-value[data-id="${conditionId}"]`);
+                    
+                    if (sensorId && operatorSelect && valueInput.value && outputSelect.value && actionValueInput.value) {
+                        const sensor = sensors.find(s => s.id === sensorId);
+                        const output = outputs.find(o => o.id === outputSelect.value);
+                        
+                        if (sensor && output) {
+                            conditions.push({
+                                sensor: sensor,
+                                operator: operatorSelect.value,
+                                value: valueInput.value,
+                                output: output,
+                                actionValue: actionValueInput.value
+                            });
+                        }
+                    }
+                }
+            });
+            
+            // Mettre à jour l'aperçu des conditions
+            conditionPreview.textContent = generateConditionPreview(conditions);
+            
+            // Générer le code Arduino
+            let code = `// Code généré pour ${projectName}\n`;
+            code += `// Carte: ${boardType}\n`;
+            code += `// Nombre de conditions: ${conditions.length}\n\n`;
+            
+            // Inclure les bibliothèques nécessaires
+            const libraries = new Set();
+            
+            sensors.forEach(sensor => {
+                if (sensor.component.lib) {
+                    libraries.add(sensor.component.lib);
+                }
+            });
+            
+            outputs.forEach(output => {
+                if (output.component.lib) {
+                    libraries.add(output.component.lib);
+                }
+            });
+            
+            // Bibliothèques WiFi pour ESP32/ESP8266
+            if (enableWifi && (boardType === 'esp32' || boardType === 'esp8266')) {
+                if (boardType === 'esp32') {
+                    libraries.add('WiFi');
+                } else {
+                    libraries.add('ESP8266WiFi');
+                }
+                
+                if (enableWebserver) {
+                    libraries.add('WebServer');
+                }
+                
+                if (enableMqtt) {
+                    libraries.add('PubSubClient');
+                }
+            }
+            
+            if (libraries.size > 0) {
+                code += '// Bibliothèques nécessaires\n';
+                libraries.forEach(lib => {
+                    code += `#include <${lib}.h>\n`;
+                });
+                code += '\n';
+            }
+            
+            // Configuration WiFi
+            if (enableWifi && (boardType === 'esp32' || boardType === 'esp8266')) {
+                code += '// Configuration WiFi\n';
+                code += `const char* ssid = "${document.getElementById('wifi-ssid').value || 'MonReseauWiFi'}";\n`;
+                code += `const char* password = "${document.getElementById('wifi-password').value || 'MotDePasse'}";\n\n`;
+                
+                if (enableWebserver) {
+                    code += '// Serveur Web sur le port 80\n';
+                    code += 'WebServer server(80);\n\n';
+                }
+                
+                if (enableMqtt) {
+                    code += '// Configuration MQTT\n';
+                    code += `const char* mqtt_server = "${document.getElementById('mqtt-server').value || 'mqtt.monserveur.com'}";\n`;
+                    code += `const int mqtt_port = ${document.getElementById('mqtt-port').value || 1883};\n`;
+                    code += `const char* mqtt_user = "${document.getElementById('mqtt-username').value || ''}";\n`;
+                    code += `const char* mqtt_password = "${document.getElementById('mqtt-password').value || ''}";\n`;
+                    code += `const char* mqtt_topic = "${document.getElementById('mqtt-topic').value || 'maison/capteurs'}";\n\n`;
+                    
+                    code += 'WiFiClient espClient;\n';
+                    code += 'PubSubClient client(espClient);\n\n';
+                }
+            }
+            
+            // Déclarations des broches
+            code += '// Déclarations des broches\n';
+            
+            sensors.forEach(sensor => {
+                const pinName = sensor.type.toUpperCase() + '_PIN';
+                const pinValue = sensor.pin.startsWith('A') ? sensor.pin : sensor.pin;
+                code += `const int ${pinName} = ${pinValue};\n`;
+            });
+            
+            outputs.forEach(output => {
+                const pinName = output.type.toUpperCase() + '_PIN';
+                const pinValue = output.pin.startsWith('A') ? output.pin : output.pin;
+                code += `const int ${pinName} = ${pinValue};\n`;
+            });
+            
+            code += '\n';
+            
+            // Déclarations des objets et variables
+            code += '// Déclarations des objets et variables\n';
+            
+            sensors.forEach(sensor => {
+                if (sensor.component.lib === 'DHT') {
+                    code += `DHT dht(${sensor.type.toUpperCase()}_PIN, DHT11);\n`;
+                } else if (sensor.component.lib === 'Ultrasonic') {
+                    code += `Ultrasonic ultrasonic(${sensor.type.toUpperCase()}_PIN);\n`;
+                }
+                
+                // Variables pour stocker les valeurs des capteurs
+                const varName = sensor.type + 'Value';
+                code += `${sensor.component.type} ${varName} = 0;\n`;
+            });
+            
+            outputs.forEach(output => {
+                if (output.component.lib === 'Servo') {
+                    code += `Servo ${output.type};\n`;
+                } else if (output.component.lib === 'LiquidCrystal') {
+                    code += `LiquidCrystal lcd(12, 11, 5, 4, 3, 2); // RS, EN, D4, D5, D6, D7\n`;
+                }
+            });
+            
+            code += '\n';
+
+            // AJOUT DES FONCTIONS POUR LES NOUVEAUX CAPTEURS ÉLECTRIQUES
+            if (sensors.some(s => s.type === 'current' || s.type === 'voltage' || s.type === 'power')) {
+                code += '// Fonctions pour les capteurs électriques\n';
+                
+                if (sensors.some(s => s.type === 'current')) {
+                    code += 'float readCurrent() {\n';
+                    code += '  // Lecture du capteur de courant (ex: ACS712)\n';
+                    code += '  int analogValue = analogRead(CURRENT_PIN);\n';
+                    code += '  float voltage = (analogValue / 1024.0) * 5.0; // Conversion en tension\n';
+                    code += '  float current = (voltage - 2.5) / 0.066; // Conversion en ampères (pour ACS712 30A)\n';
+                    code += '  return abs(current); // Valeur absolue\n';
+                    code += '}\n\n';
+                }
+                
+                if (sensors.some(s => s.type === 'voltage')) {
+                    code += 'float readVoltage() {\n';
+                    code += '  // Lecture du capteur de tension avec diviseur de tension\n';
+                    code += '  int analogValue = analogRead(VOLTAGE_PIN);\n';
+                    code += '  float voltage = (analogValue / 1024.0) * 5.0; // Tension mesurée\n';
+                    code += '  // Ajuster selon le diviseur de tension (ex: R1=30k, R2=7.5k -> facteur 5)\n';
+                    code += '  float realVoltage = voltage * 5.0; // Facteur de conversion\n';
+                    code += '  return realVoltage;\n';
+                    code += '}\n\n';
+                }
+                
+                if (sensors.some(s => s.type === 'power')) {
+                    code += 'float readPower() {\n';
+                    code += '  // Calcul de la puissance P = U * I\n';
+                    code += '  float current = readCurrent();\n';
+                    code += '  float voltage = readVoltage();\n';
+                    code += '  return current * voltage;\n';
+                    code += '}\n\n';
+                }
+            }
+            
+            // Fonctions WiFi (pour ESP32/ESP8266)
+            if (enableWifi && (boardType === 'esp32' || boardType === 'esp8266')) {
+                code += '// Fonctions WiFi\n';
+                code += 'void setupWiFi() {\n';
+                code += '  delay(10);\n';
+                code += '  Serial.println();\n';
+                code += '  Serial.print("Connexion à ");\n';
+                code += '  Serial.println(ssid);\n';
+                code += '  WiFi.begin(ssid, password);\n';
+                code += '  while (WiFi.status() != WL_CONNECTED) {\n';
+                code += '    delay(500);\n';
+                code += '    Serial.print(".");\n';
+                code += '  }\n';
+                code += '  Serial.println("");\n';
+                code += '  Serial.println("WiFi connecté");\n';
+                code += '  Serial.println("Adresse IP: ");\n';
+                code += '  Serial.println(WiFi.localIP());\n';
+                code += '}\n\n';
+                
+                if (enableMqtt) {
+                    code += 'void reconnectMQTT() {\n';
+                    code += '  while (!client.connected()) {\n';
+                    code += '    Serial.print("Tentative de connexion MQTT...");\n';
+                    code += '    if (client.connect("ESP32Client", mqtt_user, mqtt_password)) {\n';
+                    code += '      Serial.println("connecté");\n';
+                    code += '    } else {\n';
+                    code += '      Serial.print("échec, rc=");\n';
+                    code += '      Serial.print(client.state());\n';
+                    code += '      Serial.println(" nouvelle tentative dans 5 secondes");\n';
+                    code += '      delay(5000);\n';
+                    code += '    }\n';
+                    code += '  }\n';
+                    code += '}\n\n';
+                }
+                
+                if (enableWebserver) {
+                    code += 'void handleRoot() {\n';
+                    code += '  String html = "<html><head><title>Capteurs</title></head><body>";\n';
+                    code += '  html += "<h1>Valeurs des capteurs</h1>";\n';
+                    
+                    sensors.forEach(sensor => {
+                        const varName = sensor.type + 'Value';
+                        code += `  html += "<p>${sensor.component.name}: " + String(${varName}) + "${sensor.component.unit}</p>";\n`;
+                    });
+                    
+                    code += '  html += "</body></html>";\n';
+                    code += '  server.send(200, "text/html", html);\n';
+                    code += '}\n\n';
+                }
+            }
+            
+            // Fonction setup
+            code += 'void setup() {\n';
+            code += '  Serial.begin(9600);\n';
+            code += '  Serial.println("Démarrage du système...");\n';
+            code += `  Serial.println("Projet: ${projectName}");\n`;
+            code += `  Serial.println("Nombre de conditions: ${conditions.length}");\n`;
+            
+            // Initialisation WiFi
+            if (enableWifi && (boardType === 'esp32' || boardType === 'esp8266')) {
+                code += '  setupWiFi();\n';
+                
+                if (enableMqtt) {
+                    code += '  client.setServer(mqtt_server, mqtt_port);\n';
+                }
+                
+                if (enableWebserver) {
+                    code += '  server.on("/", handleRoot);\n';
+                    code += '  server.begin();\n';
+                    code += '  Serial.println("Serveur HTTP démarré");\n';
+                }
+            }
+            
+            // Initialisation des capteurs
+            sensors.forEach(sensor => {
+                if (sensor.component.lib === 'DHT') {
+                    code += `  dht.begin();\n`;
+                }
+                
+                if (sensor.component.pinType === 'digital' && sensor.component.lib === '') {
+                    code += `  pinMode(${sensor.type.toUpperCase()}_PIN, INPUT);\n`;
+                } else if (sensor.component.pinType === 'analog') {
+                    // Pas besoin de pinMode pour les broches analogiques sur Arduino
+                    if (boardType === 'esp32' || boardType === 'esp8266') {
+                        code += `  // Broche analogique ${sensor.type.toUpperCase()}_PIN\n`;
+                    }
+                }
+            });
+            
+            // Initialisation des sorties
+            outputs.forEach(output => {
+                if (output.component.lib === 'Servo') {
+                    code += `  ${output.type}.attach(${output.type.toUpperCase()}_PIN);\n`;
+                } else if (output.component.lib === 'LiquidCrystal') {
+                    code += '  lcd.begin(16, 2);\n';
+                } else if (output.component.pinType === 'digital') {
+                    code += `  pinMode(${output.type.toUpperCase()}_PIN, OUTPUT);\n`;
+                    code += `  digitalWrite(${output.type.toUpperCase()}_PIN, LOW); // État initial\n`;
+                } else if (output.component.pinType === 'pwm') {
+                    code += `  pinMode(${output.type.toUpperCase()}_PIN, OUTPUT);\n`;
+                    code += `  analogWrite(${output.type.toUpperCase()}_PIN, 0); // État initial\n`;
+                }
+            });
+            
+            code += '}\n\n';
+            
+            // Fonction loop
+            code += 'void loop() {\n';
+            
+            // Gestion WiFi/MQTT
+            if (enableWifi && (boardType === 'esp32' || boardType === 'esp8266')) {
+                if (enableWebserver) {
+                    code += '  server.handleClient();\n';
+                }
+                
+                if (enableMqtt) {
+                    code += '  if (!client.connected()) {\n';
+                    code += '    reconnectMQTT();\n';
+                    code += '  }\n';
+                    code += '  client.loop();\n';
+                }
+            }
+            
+            // Lecture des capteurs - MIS À JOUR POUR LES NOUVEAUX CAPTEURS
+            if (sensors.length > 0) {
+                code += '  // Lecture des capteurs\n';
+                
+                sensors.forEach(sensor => {
+                    const varName = sensor.type + 'Value';
+                    
+                    if (sensor.component.lib === 'DHT') {
+                        if (sensor.type === 'temperature') {
+                            code += `  ${varName} = dht.readTemperature();\n`;
+                        } else if (sensor.type === 'humidity') {
+                            code += `  ${varName} = dht.readHumidity();\n`;
+                        }
+                    } else if (sensor.component.lib === 'Ultrasonic') {
+                        code += `  ${varName} = ultrasonic.read();\n`;
+                    } else if (sensor.type === 'current') {
+                        code += `  ${varName} = readCurrent();\n`;
+                    } else if (sensor.type === 'voltage') {
+                        code += `  ${varName} = readVoltage();\n`;
+                    } else if (sensor.type === 'power') {
+                        code += `  ${varName} = readPower();\n`;
+                    } else {
+                        code += `  ${varName} = ${sensor.component.code.replace(/_PIN/g, `_${sensor.type.toUpperCase()}`)};\n`;
+                    }
+                    
+                    code += `  Serial.print("${sensor.component.name}: ");\n`;
+                    code += `  Serial.print(${varName});\n`;
+                    code += `  Serial.println("${sensor.component.unit}");\n`;
+                    
+                    // Publication MQTT
+                    if (enableMqtt && (boardType === 'esp32' || boardType === 'esp8266')) {
+                        code += `  client.publish((String(mqtt_topic) + "/${sensor.type}").c_str(), String(${varName}).c_str());\n`;
+                    }
+                });
+                
+                code += '\n';
+            }
+            
+            // APPLICATION DES CONDITIONS
+            if (conditions.length > 0) {
+                code += '  // Application des conditions\n';
+                code += generateConditionsCode(conditions);
+            } else {
+                code += '  // Aucune condition configurée\n';
+                code += '  // Ajoutez des conditions dans l\'onglet "Conditions"\n\n';
+            }
+            
+            // Code personnalisé
+            if (customCode) {
+                code += '  // Code personnalisé\n';
+                code += '  ' + customCode.split('\n').join('\n  ') + '\n\n';
+            }
+            
+            code += '  delay(1000); // Attendre 1 seconde\n';
+            code += '}\n';
+            
+            // Afficher le code généré
+            codeOutput.textContent = code;
+        }
+
+        // Copier le code dans le presse-papier
+        function copyCode() {
+            const code = codeOutput.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                // Afficher un message de confirmation temporaire
+                const originalText = copyButton.textContent;
+                copyButton.textContent = 'Copié!';
+                setTimeout(() => {
+                    copyButton.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        // Événements pour la génération automatique
+        boardTypeSelect.addEventListener('change', generateCode);
+        projectNameInput.addEventListener('input', generateCode);
+        customCodeTextarea.addEventListener('input', generateCode);
+        
+        // Événements pour la configuration WiFi
+        document.getElementById('wifi-ssid').addEventListener('input', generateCode);
+        document.getElementById('wifi-password').addEventListener('input', generateCode);
+        enableWebserverCheckbox.addEventListener('change', generateCode);
+        document.getElementById('mqtt-server').addEventListener('input', generateCode);
+        document.getElementById('mqtt-port').addEventListener('input', generateCode);
+        document.getElementById('mqtt-username').addEventListener('input', generateCode);
+        document.getElementById('mqtt-password').addEventListener('input', generateCode);
+        document.getElementById('mqtt-topic').addEventListener('input', generateCode);
+
+        // Événements principaux
+        addSensorButton.addEventListener('click', addSensor);
+        addOutputButton.addEventListener('click', addOutput);
+        addConditionButton.addEventListener('click', addCondition);
+        generateButton.addEventListener('click', generateCode);
+        copyButton.addEventListener('click', copyCode);
+
+        // Événements pour les exemples préconfigurés
+        document.querySelectorAll('.load-example-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const example = this.getAttribute('data-example');
+                loadExample(example);
+            });
+        });
+
+        // Mettre à jour les options des conditions quand des capteurs/sorties sont ajoutés/supprimés
+        sensorsContainer.addEventListener('change', updateConditionOptions);
+        outputsContainer.addEventListener('change', updateConditionOptions);
+
+        // Mettre à jour les pins quand le type de carte change
+        boardTypeSelect.addEventListener('change', () => {
+            // Mettre à jour tous les sélecteurs de broches existants
+            document.querySelectorAll('.sensor-type').forEach(select => {
+                const sensorId = select.getAttribute('data-id');
+                const pinSelect = document.querySelector(`.sensor-pin[data-id="${sensorId}"]`);
+                if (select.value) {
+                    updatePinOptions(select, pinSelect);
+                }
+            });
+            
+            document.querySelectorAll('.output-type').forEach(select => {
+                const outputId = select.getAttribute('data-id');
+                const pinSelect = document.querySelector(`.output-pin[data-id="${outputId}"]`);
+                if (select.value) {
+                    updatePinOptions(select, pinSelect);
+                }
+            });
+            
+            generateCode(); // Générer le code automatiquement
+        });
+
+        // Ajouter un capteur, une sortie et une condition par défaut au chargement
+        window.addEventListener('DOMContentLoaded', () => {
+            addSensor();
+            addOutput();
+            addCondition();
+            
+            // Afficher un exemple de code
+            codeOutput.textContent = `// Configurez vos composants et conditions
+// puis cliquez sur "Générer le Code"
+
+Exemple de configuration:
+
+CAPTEURS:
+• Capteur de température sur broche A0
+• Capteur de lumière sur broche A1
+• Capteur de courant sur broche A2
+• Capteur de tension sur broche A3
+
+SORTIES:
+• LED sur broche 13
+• Servomoteur sur broche 9
+
+CONDITIONS:
+• Température > 25 → LED ON
+• Lumière < 300 → Servo 90
+• Courant > 2.5 → LED ON (sécurité)
+• Tension < 10 → Buzzer ON (alerte batterie faible)
+
+Le code généré inclura ces conditions avec la logique appropriée.`;
+        });
+    </script>
+</body>
+</html>
